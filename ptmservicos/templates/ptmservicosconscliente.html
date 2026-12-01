@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Consulta de Clientes</title>
+<link rel="shortcut icon" type="image/png" href="{% static 'principal/img/logo.png' %}">
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}"/>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 30px;
+    }
+    .container {
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,.1);
+        width: 100%;
+        max-width: 1000px;
+        box-sizing: border-box;
+    }
+    h1 { text-align: center; color: #333; }
+    .logo-topo { position: fixed; top: 10px; left: 10px; pointer-events: none; }
+    .logo-topo img { height: 120px; }
+    .busca { display: flex; gap: 10px; margin: 20px 0; }
+    .busca input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+    .botao, .busca button {
+        display: inline-block;
+        padding: 10px 20px;
+        background: #0078D4;
+        color: #fff;
+        text-decoration: none;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+        text-align: center;
+    }
+    .botao:hover, .busca button:hover { background: #005ea6; }
+    .botao-perigo { background: #c62828; }
+    .botao-perigo:hover { background: #8e0000; }
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #f4f4f4; }
+    td.acoes-linha { white-space: nowrap; }
+    td.acoes-linha form { display: inline; }
+    td.acoes-linha .botao, td.acoes-linha button { padding: 6px 12px; }
+    .alert { padding: 12px; margin-bottom: 15px; border-radius: 5px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .acoes { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+    @media (max-width: 768px) {
+        body { display: block; padding: 12px; }
+        .container { padding: 16px; }
+        .acoes { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+    {% include 'partials/user_status.html' %}
+    {% include 'partials/system_access_buttons.html' %}
+    <div class="logo-topo">
+        <a href="/ptmdsa/" title="Página Principal" style="pointer-events:auto"><img src="{% static 'principal/img/logo.png' %}" alt="Logo"></a>
+    </div>
+    <div class="container">
+        <h1>PTM - SERVIÇOS - CONSULTA DE CLIENTES</h1>
+
+        {% for message in messages %}
+            <div class="alert success">{{ message }}</div>
+        {% endfor %}
+
+        <form method="get" class="busca">
+            <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome, CPF/CNPJ, telefone ou e-mail">
+            <button type="submit">Buscar</button>
+        </form>
+
+        <div class="tabela-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Nome / Razão social</th>
+                        <th>CPF / CNPJ</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th>Cidade/UF</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in clientes %}
+                    <tr>
+                        <td>{{ c.get_tipo_pessoa_display }}</td>
+                        <td>{{ c.nome }}</td>
+                        <td>{{ c.cpf_cnpj }}</td>
+                        <td>{{ c.telefone }}</td>
+                        <td>{{ c.email }}</td>
+                        <td>{{ c.cidade }}{% if c.uf %}/{{ c.uf }}{% endif %}</td>
+                        <td class="acoes-linha">
+                            <a href="{% url 'servicoseditcliente' c.pk %}" class="botao">Alterar</a>
+                            <form method="post" action="{% url 'servicosexcluircliente' c.pk %}"
+                                  onsubmit="return confirm('Excluir o cliente {{ c.nome|escapejs }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="botao botao-perigo">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7">Nenhum cliente encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="acoes">
+            <a href="{% url 'servicoscadcliente' %}" class="botao">NOVO CLIENTE</a>
+            <a href="{% url 'servicoscadastros' %}" class="botao" onclick="if (document.referrer.indexOf(location.origin) === 0) { history.back(); return false }">VOLTAR</a>
+        </div>
+    </div>
+</body>
+</html>
